@@ -6,9 +6,12 @@ const productSchema = new mongoose.Schema({
         required: true,
         ref: 'User',
     },
-    name: {
+    title: {
         type: String,
         required: [true, 'Vui lòng nhập tên tài khoản'],
+    },
+    description: {
+        type: String,
     },
     game: {
         type: mongoose.Schema.Types.ObjectId,
@@ -19,9 +22,9 @@ const productSchema = new mongoose.Schema({
         type: String,
         required: [true, 'Vui lòng nhập rank'],
     },
-    price: {
+    pricePerHour: {
         type: Number,
-        required: [true, 'Vui lòng nhập giá'],
+        required: [true, 'Vui lòng nhập giá thuê'],
         default: 0,
     },
     status: {

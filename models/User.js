@@ -19,15 +19,23 @@ const userSchema = new mongoose.Schema({
         type: String,
         enum: ['user', 'seller', 'admin'],
         default: 'user',
-    }
+    },
+    spinTickets: {
+        type: Number,
+        default: 0,
+    },
+    rewards: [{
+        itemName: String,
+        wonAt: { type: Date, default: Date.now }
+    }]
 }, {
     timestamps: true
 });
 
 // Mã hóa mật khẩu trước khi lưu
-userSchema.pre('save', async function(next) {
+userSchema.pre('save', async function() {
     if (!this.isModified('password')) {
-        next();
+        return;
     }
     const salt = await bcrypt.genSalt(10);
     this.password = await bcrypt.hash(this.password, salt);

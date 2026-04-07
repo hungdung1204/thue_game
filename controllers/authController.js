@@ -11,7 +11,7 @@ const generateToken = (id) => {
 // @desc    Đăng ký người dùng mới
 // @route   POST /api/auth/register
 const registerUser = async (req, res) => {
-    const { name, email, password, role } = req.body;
+    const { name, email, password } = req.body;
 
     try {
         const userExists = await User.findOne({ email });
@@ -24,7 +24,6 @@ const registerUser = async (req, res) => {
             name,
             email,
             password,
-            role,
         });
 
         if (user) {

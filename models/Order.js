@@ -14,7 +14,7 @@ const orderSchema = new mongoose.Schema({
     status: {
         type: String,
         required: true,
-        enum: ['pending', 'success'],
+        enum: ['pending', 'success', 'completed', 'cancelled'],
         default: 'pending',
     },
     rentalTime: {
@@ -24,6 +24,14 @@ const orderSchema = new mongoose.Schema({
     totalAmount: {
         type: Number,
         required: true,
+    },
+    rewardId: {
+        type: mongoose.Schema.Types.ObjectId,
+        required: false,
+    },
+    discountAmount: {
+        type: Number,
+        default: 0,
     }
 }, {
     timestamps: true

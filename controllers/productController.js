@@ -1,4 +1,5 @@
 const Product = require('../models/Product');
+const { checkAndExpireRentals } = require('../utils/expireRentals');
 
 // @desc    Đăng tài khoản game mới
 // @route   POST /api/products
@@ -18,7 +19,48 @@ const createProduct = async (req, res) => {
 // @route   GET /api/products
 const getProducts = async (req, res) => {
     try {
-        const products = await Product.find().populate('game', 'name');
+        // Cập nhật trạng thái tự động trước khi truy vấn
+        await checkAndExpireRentals();
+
+        const { keyword, category, minPrice, maxPrice, rank, sortBy, includeRented } = req.query;
+        let query = {};
+
+        // Mặc định khách vãng lai/user sẽ chỉ xem các account đang available
+        if (includeRented !== 'true') {
+            query.status = 'available';
+        }
+
+        // Tìm kiếm theo từ khóa (title hoặc description)
+        if (keyword) {
+            query.$or = [
+                { title: { $regex: keyword, $options: 'i' } },
+                { description: { $regex: keyword, $options: 'i' } }
+            ];
+        }
+
+        // Lọc theo danh mục (Game)
+        if (category) {
+            query.game = category;
+        }
+
+        // Lọc theo khoảng giá
+        if (minPrice || maxPrice) {
+            query.pricePerHour = {};
+            if (minPrice) query.pricePerHour.$gte = Number(minPrice);
+            if (maxPrice) query.pricePerHour.$lte = Number(maxPrice);
+        }
+
+        // Lọc theo Rank
+        if (rank) {
+            query.rank = { $regex: rank, $options: 'i' };
+        }
+
+        // Xây dựng sorting
+        let sortOptions = { createdAt: -1 };
+        if (sortBy === 'priceLow') sortOptions = { pricePerHour: 1 };
+        if (sortBy === 'priceHigh') sortOptions = { pricePerHour: -1 };
+
+        const products = await Product.find(query).populate('game', 'name').sort(sortOptions);
         res.json(products);
     } catch (error) {
         res.status(500).json({ message: error.message });
